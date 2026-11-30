@@ -2,6 +2,8 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $entry = Join-Path (Resolve-Path -LiteralPath $Package).ProviderPath 'PC_Cleaner.ps1'
+$version = [regex]::Match([IO.File]::ReadAllText($entry), '(?m)^\$script:PcVersion\s*=\s*''(\d+(?:\.\d+)+)''\r?$').Groups[1].Value
+if (!$version) { throw 'Could not determine the packaged application version' }
 $fixture = Join-Path $PSScriptRoot ('v6-menu-fixture-' + [guid]::NewGuid().ToString('N'))
 $nested = Join-Path $fixture 'descend [literal], leaf'
 $file = Join-Path $nested 'menu-probe.txt'
@@ -30,11 +32,11 @@ try {
         }
         $output = $outputTask.GetAwaiter().GetResult()
         $errors = $errorTask.GetAwaiter().GetResult()
-        if ($process.ExitCode -ne 0 -or $errors -or !$output.Contains('PC CLEANER UNIVERSAL 6.7') -or
+        if ($process.ExitCode -ne 0 -or $errors -or !$output.Contains("PC CLEANER UNIVERSAL $version") -or
             !$output.Contains($file) -or [IO.File]::ReadAllText($file) -cne 'read-only menu probe') {
             throw ("Menu smoke verification failed with exit {0}.`n{1}`n{2}" -f $process.ExitCode, $errors, $output)
         }
-        Write-Output 'PC Cleaner 6.7 interactive read-only menu moved into the fixture subfolder and displayed the exact selected file path.'
+        Write-Output "PC Cleaner $version interactive read-only menu moved into the fixture subfolder and displayed the exact selected file path."
     } finally {
         $process.Dispose()
     }

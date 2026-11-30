@@ -253,7 +253,7 @@
                     <Button x:Name="QuarantineButton" Content="Карантин" Style="{StaticResource HeaderButton}"
                             Margin="0,0,5,0" ToolTip="Посмотреть перенесённые файлы и восстановить их" />
                     <Button x:Name="PlanButton" Content="План очистки" Style="{StaticResource PrimaryButton}" Padding="8,6"
-                            ToolTip="Открыть список файлов перед переносом" />
+                            ToolTip="Открыть ручной план или узнать, как добавить файлы" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -335,12 +335,16 @@
                                 ToolTip="Перейти в папку по введённому пути" />
                     </Grid>
 
-                    <WrapPanel Grid.Row="2" Margin="0,0,0,5">
-                        <Button x:Name="ScanButton" Content="Найти кэш для очистки" Style="{StaticResource ActionButton}"
-                                Margin="0,0,8,6" ToolTip="Показать предварительный список известных кэшей и временных файлов" />
-                        <Button x:Name="AddButton" Content="Выбранное в план" Style="{StaticResource PrimaryButton}"
-                                Margin="0,0,0,6" ToolTip="Добавить выделенные файлы в план очистки" />
-                    </WrapPanel>
+                    <StackPanel Grid.Row="2" Margin="0,0,0,8">
+                        <WrapPanel>
+                            <Button x:Name="ScanButton" Content="Найти кэш для очистки" Style="{StaticResource ActionButton}"
+                                    Margin="0,0,8,6" ToolTip="Показать предварительный список известных кэшей и временных файлов" />
+                            <Button x:Name="AddButton" Content="Выбранное в план" Style="{StaticResource PrimaryButton}"
+                                    Margin="0,0,0,6" ToolTip="Добавить выделенные файлы в план очистки" />
+                        </WrapPanel>
+                        <TextBlock Text="Выдели файлы, нажми «Выбранное в план», затем открой «План очистки»."
+                                   Foreground="{StaticResource Secondary}" FontSize="13" TextWrapping="Wrap" />
+                    </StackPanel>
 
                     <Border Grid.Row="3" BorderBrush="{StaticResource Divider}" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
                         <DataGrid x:Name="ContentsGrid" AutoGenerateColumns="False" HeadersVisibility="Column"

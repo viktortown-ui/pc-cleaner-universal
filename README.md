@@ -1,4 +1,4 @@
-# PC Cleaner Universal 6.7
+# PC Cleaner Universal 6.8
 
 PC Cleaner помогает разобраться, чем занято место на дисках, подобрать временные файлы для очистки и сверить копию после переноса. Работает локально в Windows.
 
@@ -6,18 +6,20 @@ PC Cleaner помогает разобраться, чем занято мест
 
 В разделе [Releases](../../releases/latest) выбери один из вариантов.
 
-- **`PC_Cleaner_Setup_v6_7.exe`** — установщик для текущего пользователя. Он создаёт ярлык и добавляет PC Cleaner в список установленных приложений Windows.
-- **`PC_Cleaner_Universal_v6_7.zip`** — переносимая версия. Распакуй архив целиком и запусти `PcCleaner.exe`.
+- **`PC_Cleaner_Setup_v6_8.exe`** — установщик для текущего пользователя. Он создаёт ярлык и добавляет PC Cleaner в список установленных приложений Windows.
+- **`PC_Cleaner_Universal_v6_8.zip`** — переносимая версия. Распакуй архив целиком и запусти `PcCleaner.exe`.
 
 Для обычного запуска нужен штатный Windows PowerShell 5.1. Целевые системы — Windows 10 и 11. Основные сценарии проверены на Windows 11 с Windows PowerShell 5.1 в 32- и 64-разрядных процессах. Очистка с карантином рассчитана на внутренние диски NTFS с буквой. Дополнительные условия совместимости описаны в [инструкции](app/ПРОЧТИ_СНАЧАЛА.txt).
 
 ## Что умеет
 
 - **Быстрая очистка.** Предлагает старые временные файлы, кэш DirectX и диагностические отчёты. Перед переносом видны точные пути, причины рекомендации и отметки.
+- **Глубокая очистка.** Дополнительно подбирает старые графические кэши, миниатюры, кэши закрытых браузеров и программ, а также известные файлы шейдеров Steam на доступных дисках. Перенос отмеченных файлов требует подтверждения.
+- **План очистки.** В пустом плане есть инструкция и кнопка перехода к папкам. Чтобы добавить свои файлы, выдели их и нажми «Выбранное в план».
 - **Папки и поиск.** Показывает, какие папки и файлы занимают место. Полный поиск дубликатов по C: и D: сравнивает содержимое, показывает прогресс и поддерживает отмену.
 - **Карантин.** Переносит подтверждённые файлы на исходном диске. Здесь их можно восстановить или отдельно подтвердить окончательное удаление.
 - **Сверить копию.** Сопоставляет пути внутри двух выбранных дисков или папок. Сравнивает содержимое по SHA-256 и отдельно показывает пропущенные, изменённые, лишние и недоступные файлы. При остановке сохраняет уже проверенные строки.
-- **Проверять раз в неделю.** По желанию автоматически предлагает список кандидатов при открытом окне. Перенос требует подтверждения.
+- **Проверять раз в неделю.** По желанию запускает быструю проверку при открытом окне и предлагает список кандидатов. Перенос требует подтверждения.
 
 ## Собрать из исходников
 
@@ -25,7 +27,7 @@ PC Cleaner помогает разобраться, чем занято мест
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build\Build-Package.ps1
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\Build-Installer.ps1 -PayloadPath .\dist\PC_Cleaner_Universal_v6_7 -OutputDirectory .\dist
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\Build-Installer.ps1 -PayloadPath .\dist\PC_Cleaner_Universal_v6_8 -OutputDirectory .\dist
 ```
 
 Первая команда создаёт распакованный комплект и ZIP в `dist`. Для второй нужен NSIS 3.13. Если NSIS распакован отдельно, передай путь к `makensis.exe` через `-MakensisPath`. Контрольные суммы опубликованных файлов доступны в выпуске. [Загрузка NSIS](https://nsis.sourceforge.io/Download)
@@ -33,8 +35,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\Build-Instal
 ## Проверки
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Payload.ps1 -Package .\dist\PC_Cleaner_Universal_v6_7
-powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1 -Package .\dist\PC_Cleaner_Universal_v6_7
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Payload.ps1 -Package .\dist\PC_Cleaner_Universal_v6_8
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1 -Package .\dist\PC_Cleaner_Universal_v6_8
 ```
 
 Тесты используют временные каталоги и отдельный ключ настроек. Запускай их в интерактивном сеансе Windows на локальном NTFS. Для проверки поиска дубликатов между C: и D: добавь `-SecondDriveTestRoot` с путём к существующей папке на D:. Основной временный каталог должен быть на C:. Его можно задать через `-FixtureRoot`.

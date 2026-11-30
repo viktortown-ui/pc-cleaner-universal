@@ -10,7 +10,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
-$script:PcVersion = '6.7'
+$script:PcVersion = '6.8'
 $script:PcEntryScript = $PSCommandPath
 $script:PcProgramRoot = $PSScriptRoot
 

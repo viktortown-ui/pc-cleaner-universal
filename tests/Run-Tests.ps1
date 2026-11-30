@@ -44,14 +44,14 @@ if ($SecondDriveTestRoot) {
 $null = New-Item -ItemType Directory -Path $fixture
 try {
     $names = @('Test-ConsoleMenu.ps1', 'Test-FolderExplorer.ps1', 'Test-Dashboard.ps1',
-        'Test-CleanupReview.ps1', 'Test-CleanupApproval.ps1', 'Test-Recommendations.ps1', 'Test-Maintenance.ps1',
+        'Test-CleanupReview.ps1', 'Test-CleanupApproval.ps1', 'Test-Recommendations.ps1', 'Test-DeepCleanup.ps1', 'Test-Maintenance.ps1',
         'Test-Search.ps1', 'Test-LargestFiles.ps1', 'Test-CopyVerify.ps1')
     if ($SecondDriveTestRoot) { $names += 'Test-CrossDriveDuplicates.ps1' }
     foreach ($name in $names) {
         $test = Join-Path $fixture $name
         [IO.File]::Copy((Join-Path $PSScriptRoot $name), $test)
         $options = @()
-        if ($SecondDriveTestRoot -and $name -in @('Test-CopyVerify.ps1', 'Test-CrossDriveDuplicates.ps1')) {
+        if ($SecondDriveTestRoot -and $name -in @('Test-CopyVerify.ps1', 'Test-CrossDriveDuplicates.ps1', 'Test-DeepCleanup.ps1')) {
             $options = @('-SecondDriveTestRoot', $SecondDriveTestRoot)
         }
         Write-Output ('Running ' + $name)

@@ -113,10 +113,14 @@ function Update-PcGuiControls {
     $browseBusy = Test-PcGuiBusy @('Folder','Sizes')
     $dashboardBusy = Test-PcGuiBusy @('DiskOverview')
     $count = 0
-    foreach ($cart in $script:PcGui.Carts.Values) { $count += $cart.Count }
+    foreach ($mounted in $script:PcGui.Volumes) {
+        if ($mounted.CanClean -and $script:PcGui.Carts.ContainsKey($mounted.VolumeId)) {
+            $count += $script:PcGui.Carts[$mounted.VolumeId].Count
+        }
+    }
     $usable = $null -ne $volume -and $volume.CanClean -and !$planBusy
     $c.ScanButton.IsEnabled = $usable
-    $c.PlanButton.IsEnabled = !$planBusy -and $count -gt 0
+    $c.PlanButton.IsEnabled = !$planBusy
     $c.PlanButton.Content = if ($count) { "План очистки · $count" } else { 'План очистки' }
     $eligibleSelection = $false
     if ($usable -and $null -ne $folder) {
@@ -360,6 +364,9 @@ function Invoke-PcGuiBatchedReview($Draft, [switch]$Recommended) {
     $display = [pscustomobject]@{
         Files=$files; Sources=$sources; ManualSkipped=$skipped; IsLimited=$false
         VolumeRoots=@($batches | ForEach-Object { $_.Volume.Root })
+        ReviewTitle=if ($Recommended -and $Draft.PSObject.Properties['Mode'] -and $Draft.Mode -eq 'Deep') {
+            'Что предлагает глубокая очистка'
+        } else { 'Что предлагает быстрая очистка' }
     }
     $script:PcGui.ReviewOpen = $true
     try {
@@ -437,6 +444,19 @@ function Invoke-PcGuiBatchedReview($Draft, [switch]$Recommended) {
     } @{ Reviewed=$sent; Recommended=[bool]$Recommended }
 }
 
+function Show-PcGuiEmptyPlan {
+    $window = Import-PcGuiWindow 'EmptyPlanWindow.xaml'
+    $window.Owner = $script:PcGui.Window
+    if ($window.Owner.Icon) { $window.Icon = $window.Owner.Icon }
+    $open = $window.FindName('PlanEmptyOpenFolders')
+    $open.IsEnabled = $null -ne $script:PcGui.Volume
+    $open.Add_Click({ $window.DialogResult = $true }.GetNewClosure())
+    $script:PcGui.ReviewOpen = $true
+    try { $openFolders = $window.ShowDialog() -eq $true }
+    finally { $script:PcGui.ReviewOpen = $false }
+    if ($openFolders) { Set-PcGuiExplorerView }
+}
+
 function Start-PcGuiManualPlan {
     $requests = @(foreach ($volume in $script:PcGui.Volumes) {
         if (!$volume.CanClean -or !$script:PcGui.Carts.ContainsKey($volume.VolumeId)) { continue }
@@ -447,7 +467,7 @@ function Start-PcGuiManualPlan {
         foreach ($path in $paths) { if ($cart[$path]) { $expected.Add($path,$cart[$path]) } }
         @{ Volume=$volume; Paths=$paths; Expected=$expected }
     })
-    if (!$requests.Count) { return }
+    if (!$requests.Count) { Show-PcGuiEmptyPlan; return }
     Set-PcGuiStatus 'Составляем точный план для выбранных файлов…'
     Start-PcGuiWork 'ManualPlan' 'ManualPlans' @{ Batches=$requests } {
         param($items,$context,$failure)
@@ -700,12 +720,13 @@ function Initialize-PcGuiEvents {
     })
     if ($c.HelpButton) {
         $c.HelpButton.Add_Click({
-            Show-PcGuiMessage ("Нажми «Быстрая очистка», чтобы программа подобрала старые временные файлы, кэш DirectX и отчёты о сбоях. " +
-                "Проверь список, сними лишние отметки и подтверди перенос в карантин.`n`n" +
+            Show-PcGuiMessage ("«Быстрая очистка» подбирает старые временные файлы, кэш DirectX и отчёты о сбоях. " +
+                "«Глубокая очистка» дополнительно проверяет известные кэши программ на доступных дисках. " +
+                "В обоих режимах проверь список, сними лишние отметки и подтверди перенос в карантин.`n`n" +
                 "«Выбрать вручную» открывает папки. Выдели файлы через Ctrl или Shift, нажми «Выбранное в план», затем «План очистки». " +
                 "Там же можно найти другие кэши. «Проверить диск» в обзоре показывает крупнейшие папки выбранного диска.`n`n" +
                 "«Сверить копию» проверяет, какие файлы совпали после переноса с диска или папки.`n`n" +
-                "«Проверять раз в неделю» запускает проверку при открытом окне и показывает предложение. " +
+                "«Проверять раз в неделю» запускает быструю проверку при открытом окне и показывает предложение. " +
                 "В «Карантине» можно вернуть файлы или окончательно удалить партию, чтобы освободить место.") 'Как пользоваться'
         })
     }
@@ -736,10 +757,12 @@ try {
     if ($SelfCheck) {
         if (-not ('PcCleaner5.DuplicateIndex' -as [type])) { throw 'В комплекте отсутствует индекс полного поиска.' }
         if (-not ('PcCleaner5.CopyVerifyNative' -as [type])) { throw 'В комплекте отсутствует модуль сверки копий.' }
-        foreach ($control in @('RecommendedCleanButton','ManualCleanButton','MaintenanceToggle','MaintenanceReviewButton','RecommendedStatus','MaintenanceStatus','LastQuarantineButton')) {
+        foreach ($control in @('RecommendedCleanButton','DeepCleanButton','ManualCleanButton','MaintenanceToggle','MaintenanceReviewButton','RecommendedStatus','MaintenanceStatus','LastQuarantineButton')) {
             if (!$dashboardView.FindName($control)) { throw ('В комплекте не найден элемент окна ' + $control) }
         }
         $null = Import-PcGuiWindow 'ReviewWindow.xaml'
+        $emptyPlan = Import-PcGuiWindow 'EmptyPlanWindow.xaml'
+        if (!$emptyPlan.FindName('PlanEmptyOpenFolders') -or !$emptyPlan.FindName('PlanEmptyClose')) { throw 'Не найдены кнопки пустого плана.' }
         $null = Import-PcGuiWindow 'QuarantineWindow.xaml'
         $null = Import-PcGuiWindow 'SearchWindow.xaml'
         $copyWindow = Import-PcGuiWindow 'CopyVerifyWindow.xaml'
@@ -749,7 +772,7 @@ try {
             if (!$copyWindow.FindName($control)) { throw ('В окне сверки не найден элемент ' + $control) }
         }
         $volumeCount = @(Invoke-PcGuiBackend 'Volumes' @{}).Count
-        Write-Output "PC Cleaner 6.7 GUI: OK ($volumeCount local volumes)"
+        Write-Output "PC Cleaner 6.8 GUI: OK ($volumeCount local volumes)"
         return
     }
     $script:PcGui = @{

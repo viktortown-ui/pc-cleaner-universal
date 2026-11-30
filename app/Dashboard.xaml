@@ -75,6 +75,12 @@
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Margin" Value="0,0,8,0" />
         </Style>
+        <Style x:Key="DashActionDescription" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource DashMuted}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,5,0,0" />
+        </Style>
         <Style x:Key="DashVolumeCard" TargetType="ListBoxItem">
             <Setter Property="Background" Value="#F6F9F8" />
             <Setter Property="BorderBrush" Value="{StaticResource DashLine}" />
@@ -191,17 +197,33 @@
             <Border Style="{StaticResource DashPanel}" Background="#E6F3F0" BorderBrush="#AED2CA" Margin="0,0,0,9">
                 <StackPanel>
                     <TextBlock Text="Очистка компьютера" Foreground="{StaticResource DashInk}" FontSize="23" FontWeight="SemiBold" />
-                    <TextBlock Text="Программа подберёт старые временные файлы, кэш DirectX и отчёты о сбоях. Перед переносом ты увидишь точный список."
+                    <TextBlock Text="Быстрый и глубокий режимы сами подбирают файлы. Проверь список и подтверди перенос в карантин."
                                Margin="0,4,0,0" Foreground="{StaticResource DashMuted}" TextWrapping="Wrap" />
-                    <WrapPanel Margin="0,10,0,0">
-                        <Button x:Name="RecommendedCleanButton" Content="Быстрая очистка" Style="{StaticResource DashPrimary}"
-                                IsEnabled="False" Margin="0,0,7,4" />
-                        <Button x:Name="ManualCleanButton" Content="Выбрать вручную" Style="{StaticResource DashButton}"
-                                ToolTip="Открыть папки и выбрать свои файлы" IsEnabled="False" Margin="0,0,7,4" />
+                    <UniformGrid Columns="3" Margin="0,10,0,4">
+                        <StackPanel Margin="0,0,10,0">
+                            <Button x:Name="RecommendedCleanButton" Content="Быстрая очистка" Style="{StaticResource DashPrimary}"
+                                    IsEnabled="False" />
+                            <TextBlock Text="Старые временные файлы, кэш DirectX и отчёты о сбоях."
+                                       Style="{StaticResource DashActionDescription}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,10,0">
+                            <Button x:Name="DeepCleanButton" Content="Глубокая очистка" Style="{StaticResource DashButton}"
+                                    IsEnabled="False" />
+                            <TextBlock Text="Расширенная проверка временных файлов и известных кэшей."
+                                       Style="{StaticResource DashActionDescription}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <Button x:Name="ManualCleanButton" Content="Выбрать вручную" Style="{StaticResource DashButton}"
+                                    ToolTip="Открыть папки и выбрать свои файлы" IsEnabled="False" />
+                            <TextBlock Text="Выбери файлы в папках и добавь их в «План очистки»."
+                                       Style="{StaticResource DashActionDescription}" />
+                        </StackPanel>
+                    </UniformGrid>
+                    <WrapPanel>
                         <Button x:Name="MaintenanceReviewButton" Content="Посмотреть предложение" Style="{StaticResource DashButton}"
-                                IsEnabled="False" Visibility="Collapsed" Margin="0,0,7,4" />
+                                IsEnabled="False" Visibility="Collapsed" Margin="0,5,7,4" />
                         <Button x:Name="LastQuarantineButton" Content="Открыть в карантине" Style="{StaticResource DashButton}"
-                                Visibility="Collapsed" Margin="0,0,0,4" />
+                                Visibility="Collapsed" Margin="0,5,0,4" />
                     </WrapPanel>
                     <TextBlock x:Name="RecommendedStatus" Margin="0,4,0,2" Foreground="{StaticResource DashInk}"
                                TextWrapping="Wrap" Visibility="Collapsed" />

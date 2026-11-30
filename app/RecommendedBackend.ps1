@@ -1,4 +1,6 @@
 ﻿function Get-PcGuiRecommendedRules {
+    param([object[]]$CatalogRules)
+
     $local = Get-PcCatalogBase -Folder LocalApplicationData
     if (!$local) { return }
 
@@ -16,16 +18,20 @@
             Reason = 'Старые скомпилированные шейдеры. DirectX пересоздаст нужный кэш при запуске игр и программ.'
         }
     }
-    foreach ($rule in (Get-PcCleanupRules -Profile Deep)) {
+    if (!$PSBoundParameters.ContainsKey('CatalogRules')) { $CatalogRules = @(Get-PcCleanupRules -Profile Deep) }
+    foreach ($rule in $CatalogRules) {
         $source = $allowed[$rule.Root]
         if (!$source -or $rule.MinAgeDays -lt $source.Age -or ($source.TopLevelOnly -and !$rule.TopLevelOnly) -or
             !$rule.Patterns.Count -or @($rule.Patterns | Where-Object { $_ -notin $source.Patterns }).Count) { continue }
-        $rule | Add-Member -NotePropertyName Reason -NotePropertyValue $source.Reason -PassThru
+        $candidate = $rule.PSObject.Copy()
+        $candidate | Add-Member -NotePropertyName Reason -NotePropertyValue $source.Reason -PassThru
         $allowed.Remove($rule.Root)
     }
 }
 
-function Invoke-PcGuiRecommendedPlan($Request) {
+function Invoke-PcGuiRecommendedPlan($Request, [ValidateSet('Quick','Deep')][string]$Mode = 'Quick') {
+    $deep = $Mode -eq 'Deep'
+    $seconds = if ($deep) { 120 } else { 20 }
     $progress = if ($Request -is [Collections.IDictionary]) { $Request['Progress'] }
                 elseif ($Request.PSObject.Properties['Progress']) { $Request.Progress }
     $batches = [Collections.Generic.List[object]]::new()
@@ -43,8 +49,11 @@ function Invoke-PcGuiRecommendedPlan($Request) {
         }
     }
 
-    Publish-PcRecommendationProgress 'Prepare' 0 '' 'Ищем папки с временными файлами и кэшами…'
-    $rulesByDrive = @(Get-PcGuiRecommendedRules | Group-Object { [IO.Path]::GetPathRoot($_.Root) })
+    $preparing = if ($deep) { 'Ищем известные кэши приложений и временные файлы…' }
+        else { 'Ищем папки с временными файлами и кэшами…' }
+    Publish-PcRecommendationProgress 'Prepare' 0 '' $preparing
+    $catalog = if ($deep) { Get-PcGuiDeepRules -Volumes $Request.Volumes } else { Get-PcGuiRecommendedRules }
+    $rulesByDrive = @($catalog | Group-Object { [IO.Path]::GetPathRoot($_.Root) })
     if (!$rulesByDrive.Count) {
         $isPartial = $true
         $failures.Add([pscustomobject]@{ Path='Профиль Windows'; Problem='Не удалось определить поддерживаемые папки профиля.' })
@@ -62,7 +71,7 @@ function Invoke-PcGuiRecommendedPlan($Request) {
         $rules = @($group.Group)
         try {
             if ((Get-PcLiveVolumeId $root) -ne $volume.VolumeId) { throw 'Диск изменился. Повтори проверку.' }
-            $plan = New-PcCleanupPlan -Volume $volume -Rules $rules -MaxSeconds 20 -OnProgress {
+            $plan = New-PcCleanupPlan -Volume $volume -Rules $rules -MaxSeconds $seconds -OnProgress {
                 param($label, $entries)
                 Publish-PcRecommendationProgress 'Scan' ($checked + $entries) $root ('Проверяем {0}…' -f $label)
             }
@@ -86,7 +95,8 @@ function Invoke-PcGuiRecommendedPlan($Request) {
             }
             if ($plan.IsLimited) {
                 $isPartial = $true
-                $failures.Add([pscustomobject]@{ Path=$root; Problem='Достигнут лимит быстрой проверки. В список вошли проверенные файлы.' })
+                $limit = if ($deep) { 'Достигнут лимит глубокой проверки.' } else { 'Достигнут лимит быстрой проверки.' }
+                $failures.Add([pscustomobject]@{ Path=$root; Problem=($limit + ' В список вошли проверенные файлы.') })
             }
         } catch [Management.Automation.PipelineStoppedException] { throw }
         catch {
@@ -94,9 +104,10 @@ function Invoke-PcGuiRecommendedPlan($Request) {
             $failures.Add([pscustomobject]@{ Path=$root; Problem=(Get-PcErrorText $_) })
         }
     }
-    Publish-PcRecommendationProgress 'Done' $checked '' 'Быстрая проверка завершена.'
+    $complete = if ($deep) { 'Глубокая проверка завершена.' } else { 'Быстрая проверка завершена.' }
+    Publish-PcRecommendationProgress 'Done' $checked '' $complete
     [pscustomobject]@{
-        Batches=$batches.ToArray(); Files=$files; Bytes=$bytes; Checked=$checked; IsPartial=$isPartial
+        Mode=$Mode; Batches=$batches.ToArray(); Files=$files; Bytes=$bytes; Checked=$checked; IsPartial=$isPartial
         Sources=$sources.ToArray(); Failures=$failures.ToArray(); ScopeRoots=$scopes.ToArray()
     }
 }

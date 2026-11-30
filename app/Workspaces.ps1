@@ -273,7 +273,8 @@ function Test-PcManualPath([string]$Path) {
             'MainWindow.xaml','ReviewWindow.xaml','QuarantineWindow.xaml','SearchWindow.xaml','SearchGui.ps1',
             'SearchScan.ps1','FullSearchGuiBackend.ps1','FullDuplicates.ps1','DuplicateIndex.cs',
             'Dashboard.xaml','DashboardGui.ps1','DashboardBackend.ps1','RecommendedGui.ps1','RecommendedBackend.ps1','Maintenance.ps1',
-            'CopyVerifyWindow.xaml','CopyVerifyGui.ps1','CopyVerifyBackend.ps1','CopyVerifyNative.cs')) { return $false }
+            'CopyVerifyWindow.xaml','CopyVerifyGui.ps1','CopyVerifyBackend.ps1','CopyVerifyNative.cs',
+            'EmptyPlanWindow.xaml','DeepCleanupBackend.ps1')) { return $false }
         return $true
     } catch { return $false }
 }

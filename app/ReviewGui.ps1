@@ -104,7 +104,8 @@ function Show-PcGuiPlanReview {
             'Место можно освободить отдельным удалением из карантина.') -f ($Plan.VolumeRoots -join ' и ')
     }
     if ($Recommended) {
-        $dialog.FindName('ReviewTitle').Text = 'Что предлагает быстрая очистка'
+        $dialog.FindName('ReviewTitle').Text = if ($Plan.PSObject.Properties['ReviewTitle'] -and $Plan.ReviewTitle) { $Plan.ReviewTitle }
+            else { 'Что предлагает быстрая очистка' }
         $dialog.FindName('SelectedReason').Visibility = 'Visible'
         $volumeNote.Text = 'Сними отметки с файлов, которые хочешь оставить. ' + $volumeNote.Text
     }

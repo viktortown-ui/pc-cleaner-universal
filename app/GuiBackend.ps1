@@ -1,5 +1,5 @@
 ﻿$script:PcProgramRoot = $PSScriptRoot
-foreach ($module in @('Compat','Engine','Workspaces','Catalog','ExtraCatalog','Explorer','SearchScan','Duplicates','FullDuplicates','FullSearchGuiBackend','DashboardBackend','RecommendedBackend','CopyVerifyBackend')) {
+foreach ($module in @('Compat','Engine','Workspaces','Catalog','ExtraCatalog','Explorer','SearchScan','Duplicates','FullDuplicates','FullSearchGuiBackend','DashboardBackend','RecommendedBackend','DeepCleanupBackend','CopyVerifyBackend')) {
     . (Join-Path $PSScriptRoot ($module + '.ps1'))
 }
 
@@ -191,6 +191,7 @@ function Invoke-PcGuiBackend([string]$Operation, $Request) {
         'FileSearchPage' { Invoke-PcGuiFullFileSearchPage $Request; return }
         'DiskOverview' { Invoke-PcGuiDiskOverview $Request; return }
         'RecommendedPlan' { Invoke-PcGuiRecommendedPlan $Request; return }
+        'DeepPlan' { Invoke-PcGuiDeepPlan $Request; return }
         'CopyVerify' { Invoke-PcGuiCopyVerify $Request; return }
         'KnownPlan' {
             $volume = $Request.Volume
