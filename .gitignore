@@ -1,0 +1,24 @@
+dist/
+artifacts/
+**/[Bb]in/
+**/[Oo]bj/
+/.vs/
+/.idea/
+*.user
+*.suo
+*.zip
+*.exe
+*.dll
+*.pdb
+*.log
+
+# Локальные данные приложения и тестовые результаты.
+PC_Cleaner_Universal_v6/
+PC_Cleaner_Quarantine_v6*/
+PC_Cleaner_Duplicate_Search/
+PC_Cleaner_MaintenanceQA_*/
+TestResults/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal

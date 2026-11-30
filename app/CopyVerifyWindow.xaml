@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Name="CopyVerifyWindowRoot"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Всё ли скопировалось? · PC Cleaner" Width="1040" Height="728" MinWidth="760" MinHeight="570"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="#F2F6F6" Foreground="#172A2C" FontFamily="Segoe UI" FontSize="14"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" xml:lang="ru-RU">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Ink" Color="#172A2C" />
+        <SolidColorBrush x:Key="Secondary" Color="#526769" />
+        <SolidColorBrush x:Key="Line" Color="#DCE6E5" />
+        <SolidColorBrush x:Key="Teal" Color="#0E7569" />
+
+        <Style x:Key="CopyPanel" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style x:Key="CopyButton" TargetType="Button">
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="BorderBrush" Value="#CDDBD9" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#EDF6F4" />
+                    <Setter Property="BorderBrush" Value="#93BCB6" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#0B7569" />
+                    <Setter Property="BorderThickness" Value="2" />
+                    <Setter Property="Padding" Value="11,3" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True"><Setter Property="Background" Value="#DFEFEC" /></Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#F1F4F4" />
+                    <Setter Property="Foreground" Value="#667C7D" />
+                    <Setter Property="BorderBrush" Value="#E0E7E7" />
+                    <Setter Property="Cursor" Value="Arrow" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CopyPrimary" TargetType="Button" BasedOn="{StaticResource CopyButton}">
+            <Setter Property="Background" Value="{StaticResource Teal}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Teal}" />
+            <Setter Property="Foreground" Value="White" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#0B675D" /></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="#084D45" /></Trigger>
+                <Trigger Property="IsPressed" Value="True"><Setter Property="Background" Value="#09564E" /></Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CopyPath" TargetType="TextBox">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="#C7D9D6" />
+            <Setter Property="Padding" Value="7,2" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="#FBFDFC" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="{StaticResource Teal}" /></Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CopyLabel" TargetType="Label">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="0,0,10,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        </Style>
+        <Style x:Key="CopyCellText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="8,0,6,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </Style>
+        <Style x:Key="CopyState" TargetType="TextBlock" BasedOn="{StaticResource CopyCellText}">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#344D4E" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding State}" Value="Identical"><Setter Property="Foreground" Value="#127052" /></DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="Missing"><Setter Property="Foreground" Value="#925715" /></DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="Changed"><Setter Property="Foreground" Value="#96392D" /></DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="Extra"><Setter Property="Foreground" Value="#1F627A" /></DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="Unverified"><Setter Property="Foreground" Value="#6D5480" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#EFF5F4" />
+            <Setter Property="Foreground" Value="#344D4E" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="8,0,4,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#D7EFEB" />
+                    <Setter Property="Foreground" Value="#143F3C" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#78ACA4" /></Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="#F2F6F6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border Background="#102F31" Padding="20,12">
+            <TextBlock Text="Всё ли скопировалось?" FontSize="23" FontWeight="SemiBold" Foreground="#F7FDFD" />
+        </Border>
+
+        <Grid Grid.Row="1" Margin="16,12,16,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource CopyPanel}" Padding="12,10" Margin="0,0,0,9">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.ColumnSpan="3" Margin="0,0,0,8" FontSize="13" Foreground="{StaticResource Secondary}"
+                               TextWrapping="Wrap" Text="Файлы сопоставляются по путям внутри выбранных дисков или папок. Затем сравнивается их содержимое. Проверка только читает данные." />
+                    <Label Grid.Row="1" Style="{StaticResource CopyLabel}" Content="Откуда копировали" Target="{Binding ElementName=CopySourcePath}" />
+                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="CopySourcePath" Style="{StaticResource CopyPath}"
+                             ToolTip="Старый диск или папка. Можно вставить путь." />
+                    <Button Grid.Row="1" Grid.Column="2" x:Name="CopySourceBrowse" Content="Выбрать…" Style="{StaticResource CopyButton}"
+                            Margin="8,0,0,0" AutomationProperties.Name="Выбрать исходный диск или папку" />
+                    <Label Grid.Row="2" Style="{StaticResource CopyLabel}" Margin="0,6,0,0" Content="Куда копировали"
+                           Target="{Binding ElementName=CopyDestinationPath}" />
+                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="CopyDestinationPath" Style="{StaticResource CopyPath}" Margin="0,6,0,0"
+                             ToolTip="Новый диск или папка. Можно вставить путь." />
+                    <Button Grid.Row="2" Grid.Column="2" x:Name="CopyDestinationBrowse" Content="Выбрать…" Style="{StaticResource CopyButton}"
+                            Margin="8,6,0,0" AutomationProperties.Name="Выбрать диск или папку копии" />
+                    <DockPanel Grid.Row="3" Grid.ColumnSpan="3" Margin="0,8,0,0" LastChildFill="True">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button x:Name="CopyStart" Content="Сравнить" Style="{StaticResource CopyPrimary}" Margin="0,0,7,0" IsEnabled="False" />
+                            <Button x:Name="CopyStop" Content="Остановить" Style="{StaticResource CopyButton}" IsEnabled="False" />
+                        </StackPanel>
+                        <TextBlock x:Name="CopyStatus" VerticalAlignment="Center" Margin="0,0,9,0" Foreground="{StaticResource Secondary}"
+                                   FontSize="13" TextWrapping="Wrap" Text="Выбери исходное расположение и папку или диск с копией." />
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1" Margin="0,0,0,8">
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <DockPanel LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                        <Label Style="{StaticResource CopyLabel}" Content="Показывать" Target="{Binding ElementName=CopyFilter}" />
+                        <ComboBox x:Name="CopyFilter" Width="174" MinHeight="30" VerticalContentAlignment="Center"
+                                  BorderBrush="#C7D9D6" AutomationProperties.Name="Фильтр результатов" />
+                    </StackPanel>
+                    <TextBlock x:Name="CopySummary" FontWeight="SemiBold" Text="Результаты проверки" VerticalAlignment="Center"
+                               TextWrapping="Wrap" FontSize="13" />
+                </DockPanel>
+                <ProgressBar Grid.Row="1" x:Name="CopyProgress" Height="6" Margin="0,6,0,0"
+                             Foreground="{StaticResource Teal}" Minimum="0" Maximum="100" Visibility="Collapsed"
+                             AutomationProperties.Name="Ход проверки переноса" />
+            </Grid>
+
+            <Border Grid.Row="2" Style="{StaticResource CopyPanel}" ClipToBounds="True">
+                <DataGrid x:Name="CopyResultsGrid" Background="White" BorderThickness="0" AutoGenerateColumns="False" IsReadOnly="True"
+                          AlternatingRowBackground="#F8FAFA" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E7EEEE"
+                          RowHeight="30" ColumnHeaderHeight="33" FontSize="13" HeadersVisibility="Column"
+                          SelectionMode="Single" SelectionUnit="FullRow" CanUserSortColumns="False"
+                          CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
+                          EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                          AutomationProperties.Name="Сравнение файлов">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Статус" Binding="{Binding StateLabel}" Width="128" MinWidth="108"
+                                            ElementStyle="{StaticResource CopyState}" />
+                        <DataGridTextColumn Header="Относительный путь" Binding="{Binding RelativePath}" Width="2*" MinWidth="140"
+                                            ElementStyle="{StaticResource CopyCellText}" />
+                        <DataGridTextColumn Header="Размер исходника" Binding="{Binding SourceSize}" Width="132" MinWidth="118"
+                                            ElementStyle="{StaticResource CopyCellText}" />
+                        <DataGridTextColumn Header="Размер копии" Binding="{Binding DestinationSize}" Width="108" MinWidth="95"
+                                            ElementStyle="{StaticResource CopyCellText}" />
+                        <DataGridTextColumn Header="Подробности" Binding="{Binding Reason}" Width="1.1*" MinWidth="106"
+                                            ElementStyle="{StaticResource CopyCellText}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <Grid Grid.Row="3" Margin="0,8,0,7">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Label Style="{StaticResource CopyLabel}" Content="Путь к исходнику" Target="{Binding ElementName=CopySelectedSource}" />
+                <TextBox x:Name="CopySelectedSource" Grid.Column="1" Style="{StaticResource CopyPath}" IsReadOnly="True" MinHeight="26"
+                         Text="{Binding ElementName=CopyResultsGrid, Path=SelectedItem.SourcePath, Mode=OneWay, TargetNullValue='', FallbackValue=''}" />
+                <Label Grid.Row="1" Style="{StaticResource CopyLabel}" Content="Путь к копии" Target="{Binding ElementName=CopySelectedDestination}" />
+                <TextBox x:Name="CopySelectedDestination" Grid.Row="1" Grid.Column="1" Style="{StaticResource CopyPath}" IsReadOnly="True"
+                         MinHeight="26" Margin="0,4,0,0"
+                         Text="{Binding ElementName=CopyResultsGrid, Path=SelectedItem.DestinationPath, Mode=OneWay, TargetNullValue='', FallbackValue=''}" />
+                <TextBlock x:Name="CopySelectedReason" Grid.Row="2" Grid.Column="1" Margin="0,4,0,0" Foreground="{StaticResource Secondary}"
+                           FontSize="13" TextWrapping="Wrap"
+                           Text="{Binding ElementName=CopyResultsGrid, Path=SelectedItem.Reason, Mode=OneWay, TargetNullValue='', FallbackValue=''}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+
+            <DockPanel Grid.Row="4" LastChildFill="True">
+                <Button x:Name="CopyClose" DockPanel.Dock="Right" Content="Закрыть" Style="{StaticResource CopyButton}" MinWidth="90" />
+                <StackPanel x:Name="CopyPages" Orientation="Horizontal" Visibility="Collapsed">
+                    <Button x:Name="CopyPreviousPage" Content="Назад" Style="{StaticResource CopyButton}" IsEnabled="False"
+                            AutomationProperties.Name="Предыдущая страница результатов" />
+                    <TextBlock x:Name="CopyPageLabel" VerticalAlignment="Center" Margin="8,0" Foreground="{StaticResource Secondary}" FontSize="13" />
+                    <Button x:Name="CopyNextPage" Content="Вперёд" Style="{StaticResource CopyButton}" IsEnabled="False"
+                            AutomationProperties.Name="Следующая страница результатов" />
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</Window>
